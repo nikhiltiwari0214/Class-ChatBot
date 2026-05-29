@@ -1,0 +1,55 @@
+{
+  "teachers": [
+    {
+      "name": "Mr. Sharma",
+      "subject": "Mathematics",
+      "room": "204",
+      "phone": "9876543210",
+      "experience": "10 years"
+    },
+    {
+      "name": "Ms. Priya",
+      "subject": "Physics",
+      "room": "301",
+      "phone": "9876500000",
+      "experience": "8 years"
+    },
+    {
+      "name": "Mr. John",
+      "subject": "English",
+      "room": "105",
+      "phone": "9876511111",
+      "experience": "5 years"
+    }
+  ],
+  "students": [
+    {
+      "name": "Rahul Kumar",
+      "roll": "101",
+      "class": "10th",
+      "section": "A",
+      "phone": "9876500001"
+    },
+    {
+      "name": "Sneha Singh",
+      "roll": "102",
+      "class": "10th",
+      "section": "B",
+      "phone": "9876500002"
+    },
+    {
+      "name": "Amit Verma",
+      "roll": "103",
+      "class": "10th",
+      "section": "A",
+      "phone": "9876500003"
+    },
+    {
+      "name": "Amit verma",
+      "roll": "108",
+      "class": "10th",
+      "section": "A",
+      "phone": "9876500045"
+    }
+  ]
+}

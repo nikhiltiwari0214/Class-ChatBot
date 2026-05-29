@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Class Chatbot</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>Class Chatbot</h1>
+    <p>Search teachers, students — or upload a photo for AI analysis!</p>
+    <button onclick="getLocation()" class="location-btn">Show My Location</button>
+    <p id="location-text" class="location-text"></p>
+  </div>
+
+  <!-- CHAT BOX -->
+  <div class="chat-container">
+    <div class="chat-box" id="chat-box">
+      <div class="bot-msg">
+        Hello! I am your Class Chatbot.<br><br>
+        You can:<br>
+        1. Search a <b>teacher</b> by name or subject<br>
+        2. Search a <b>student</b> by name or roll number<br>
+        3. Upload a <b>photo</b> to get colour and style analysis!
+      </div>
+    </div>
+
+    <!-- TEXT INPUT AREA -->
+    <div class="input-area">
+      <select id="search-type">
+        <option value="teacher">Search Teacher</option>
+        <option value="student">Search Student</option>
+      </select>
+      <input
+        type="text"
+        id="user-input"
+        placeholder="Type name here..."
+        onkeypress="handleEnter(event)"
+      />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <!-- PHOTO UPLOAD AREA -->
+    <div class="upload-area">
+      <p class="upload-label">Upload a photo for AI style analysis:</p>
+      <div class="upload-row">
+        <input type="file" id="photo-input" accept="image/*" />
+        <button onclick="uploadPhoto()" class="analyse-btn">Analyse Photo</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JAVASCRIPT -->
+  <script>
+
+    // --- SEND TEXT MESSAGE ---
+    function sendMessage() {
+      var userText = document.getElementById("user-input").value.trim();
+      if (userText === "") return;
+
+      addMessage(userText, "user");
+      document.getElementById("user-input").value = "";
+
+      var searchType = document.getElementById("search-type").value;
+      var url = searchType === "teacher" ? "/search" : "/search-student";
+
+      fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: userText })
+      })
+      .then(r => r.json())
+      .then(data => addMessage(data.answer, "bot"))
+      .catch(() => addMessage("Something went wrong. Please try again.", "bot"));
+    }
+
+    // --- UPLOAD PHOTO FOR ML ANALYSIS ---
+    function uploadPhoto() {
+      var fileInput = document.getElementById("photo-input");
+
+      if (fileInput.files.length === 0) {
+        addMessage("Please select a photo first.", "bot");
+        return;
+      }
+
+      var file = fileInput.files[0];
+      addMessage("Photo uploaded: " + file.name + "\nAnalysing now... please wait.", "user");
+
+      // Create form data to send photo
+      var formData = new FormData();
+      formData.append("photo", file);
+
+      // Send to Flask backend
+      fetch("/analyse-photo", {
+        method: "POST",
+        body: formData
+      })
+      .then(r => r.json())
+      .then(data => addMessage(data.answer, "bot"))
+      .catch(() => addMessage("Photo analysis failed. Please try again.", "bot"));
+    }
+
+    // --- ADD MESSAGE TO CHAT ---
+    function addMessage(text, sender) {
+      var chatBox = document.getElementById("chat-box");
+      var msg = document.createElement("div");
+      msg.className = sender === "user" ? "user-msg" : "bot-msg";
+      msg.innerHTML = text.replace(/\n/g, "<br>");
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // --- PRESS ENTER TO SEND ---
+    function handleEnter(event) {
+      if (event.key === "Enter") sendMessage();
+    }
+
+    // --- FREE LOCATION DETECTION ---
+    function getLocation() {
+      var locationText = document.getElementById("location-text");
+      if (!navigator.geolocation) {
+        locationText.innerText = "Your browser does not support location.";
+        return;
+      }
+      locationText.innerText = "Detecting your location...";
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          var lat = position.coords.latitude.toFixed(4);
+          var lon = position.coords.longitude.toFixed(4);
+          locationText.innerText = "Your Location: Lat " + lat + ", Lon " + lon;
+        },
+        function() {
+          locationText.innerText = "Location not available. You may have denied permission.";
+        }
+      );
+    }
+
+  </script>
+</body>
+</html>
